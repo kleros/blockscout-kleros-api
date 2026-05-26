@@ -171,8 +171,8 @@ export class DataMapper {
             website_link: tagData.website_link || "",
             verified_domains: verifiedDomains,
             token_attributes: tokenAttributes,
-            data_origin_link: latestTagItem 
-              ? `https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=${latestTagItem.id}`
+            data_origin_link: latestTagItem
+              ? `https://scout-app.kleros.io/single-tags/${latestTagItem.itemID}`
               : "",
           };
 
