@@ -47,7 +47,7 @@ Retrieves address tags for given chains and addresses from the Kleros Curate Reg
             "public_note": "This is an example contract",
             "website_link": "https://example.com",
             "verified_domains": ["example.com"],
-            "data_origin_link": "https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=0x123abc...",
+            "data_origin_link": "https://scout-app.kleros.io/single-tags/0x123abc...",
             "token_attributes": {
               "logo_url": "https://example.com/logo.png",
               "token_symbol": "EXM",
