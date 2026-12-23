@@ -43,6 +43,12 @@
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.3.0"
   },
+  "jest": {
+    "preset": "ts-jest",
+    "roots": [
+      "<rootDir>/src"
+    ]
+  },
   "volta": {
     "node": "22.16.0",
     "yarn": "4.9.2"

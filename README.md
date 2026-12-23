@@ -271,6 +271,8 @@ The service supports two GraphQL endpoints for querying the Kleros Curate Regist
 - Uses `LItem` entity with flat metadata structure (Hasura-based)
 - Filter syntax: `{_in}`, `{_gt}`, `{_eq}`, `order_by: {}`
 
+- Chains without any registered item are answered with empty tags, without querying the endpoint. The list of chains comes from the registries and is refreshed once a day, so the first tag on a new chain can take up to 24 hours to appear. A restart refreshes it.
+
 **Common Features:**
 - Queries all three registries simultaneously for efficiency
 - Filters by valid statuses: "Registered" and "ClearingRequested"

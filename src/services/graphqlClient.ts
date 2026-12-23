@@ -10,6 +10,7 @@ import {
 } from "../types/graphql";
 import { Logger } from "pino";
 import { ethers } from "ethers";
+import { IndexedChains } from "./indexedChains";
 
 /**
  * GraphQL client for querying the Curate Registry
@@ -21,6 +22,7 @@ export class CurateGraphQLClient {
   private endpoint: string;
   private endpointType: EndpointType;
   private logger: Logger;
+  private indexedChains: IndexedChains;
 
   constructor(logger: Logger) {
     this.logger = logger;
@@ -50,6 +52,33 @@ export class CurateGraphQLClient {
 
     this.logger.info(`Using ${this.endpointType} endpoint: ${this.endpoint}`);
     this.client = new GraphQLClient(this.endpoint);
+    this.indexedChains = new IndexedChains(
+      (exclusions) => this.findEnvioKey0(exclusions),
+      logger
+    );
+  }
+
+  /**
+   * Finds the key0 of one registered EIP155 item outside the exclusions
+   */
+  private async findEnvioKey0(exclusions: string[]): Promise<string | null> {
+    const registries = JSON.stringify(Object.values(REGISTRY_ADDRESSES));
+    const response = await this.client.request<{ LItem: { key0: string }[] }>(`
+      query IndexedChains {
+        LItem(
+          where: {
+            registryAddress: { _in: ${registries} }
+            status: { _in: ${JSON.stringify(VALID_STATUSES)} }
+            key0: { _ilike: "eip155:%" }
+            _and: [${exclusions.join(", ")}]
+          }
+          limit: 1
+        ) {
+          key0
+        }
+      }
+    `);
+    return response.LItem[0]?.key0 ?? null;
   }
 
   /**
@@ -349,7 +378,18 @@ export class CurateGraphQLClient {
     addresses: string[]
   ): Promise<GraphQLResponse> {
     try {
-      const eip155Addresses = this.generateEIP155Addresses(chains, addresses);
+      const chainsToQuery =
+        this.endpointType === "envio"
+          ? this.indexedChains.filter(chains)
+          : chains;
+      if (chainsToQuery.length === 0) {
+        return { TagData: [], TokenData: [], CdnData: [] };
+      }
+
+      const eip155Addresses = this.generateEIP155Addresses(
+        chainsToQuery,
+        addresses
+      );
       const query = this.buildQuery(eip155Addresses);
 
       this.logger.debug(
